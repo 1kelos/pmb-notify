@@ -148,8 +148,14 @@ class IMAPWatcher:
         }
 
     def monitor(self):
-        """Main monitoring loop"""
-        if not self.connect():
+        max_retries = 12  # Retry for up to 2 minutes
+        for attempt in range(max_retries):
+            if self.connect():
+                break
+            print(f"Retrying IMAP connection ({attempt + 1}/{max_retries})...")
+            time.sleep(10)
+        else:
+            print("Failed to connect after max retries.")
             return
         try:
             self.check_unseen()
